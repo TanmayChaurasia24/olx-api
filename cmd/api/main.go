@@ -4,16 +4,29 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 )
 
 func main() {
+	mux := http.NewServeMux()
 
-	http.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("all ok"))
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+
+		w.Write([]byte(`{"status":"ok"}`))
 	})
 
-	err := http.ListenAndServe(":8090", nil)
-	if err != nil {
-		log.Fatal(fmt.Sprintf("Error starting server: %v", err))
+	srv := http.Server{
+		Addr:         ":8090",
+		Handler:      mux,
+		ReadTimeout:  time.Second * 10,
+		WriteTimeout: time.Second * 30,
+		IdleTimeout:  time.Second * 60,
 	}
+
+	if err := srv.ListenAndServe(); err != nil {
+		log.Fatal(fmt.Sprintf("Error starting server: %s", err))
+	}
+
 }
