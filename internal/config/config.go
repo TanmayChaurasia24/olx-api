@@ -12,7 +12,7 @@ type Config struct {
 }
 
 // must pattern - must before any function means this fuction must be loaded/called, its a convention in golang that we use
-func mustLoad() Config {
+func MustLoad() Config {
 	godotenv.Load()
 
 	port := os.Getenv("PORT")
